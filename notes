@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+import sys
+
+
+def main():
+    
+    if len(sys.argv) == 1:
+        interactive_menu()
+        
+    else:
+        command = sys.argv[1]
+        
+        if command == "add":
+            
+            note_text = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else None
+            
+            addnote(note_text)
+        elif command == "read":
+            readall()
+            
+        elif command == "update":
+            if len(sys.argv) >= 4:
+                linenum = int(sys.argv[2])
+                new_text = " ".join(sys.argv[3:])
+                update(linenum, new_text)
+            else:
+                print ("notes update <number> <text>")
+        elif command == "delete":
+            if len(sys.argv) >= 3:
+                linenum = int(sys.argv[2])
+                delete(linenum)
+            else:
+                delete()
+            
+        else: 
+            print("not a command")
+
+
+def interactive_menu():
+    
+    while True:
+        print("Notes")
+        print("1 to create a new note file ")
+        print("2 to add a note SC: notes add ")
+        print("3 to read all notes SC: notes read ")
+        print("4 to update a note SC: notes update <line> <text> ")
+        print ("5 to delete a note SC: notes delete <line> ")
+        print ("6 to exit")
+    
+        choice = input("choose an option ")
+        
+        if choice == "1":
+            createfile()
+        elif choice == "2":
+            addnote()
+        elif choice == "3":
+            readall()
+        elif choice == "4":
+            update()
+        elif choice == "5":
+            delete()
+        elif choice == "6":
+            print ("have a good day!")
+            break
+        else:
+            print("try again")
+            
+def createfile():
+    with open("notes.txt", "w") as f:
+        print("new note created, old one deleted")
+
+def addnote(note_text = None):
+    if note_text is None:
+        note_text = input("input your text")
+    with open("notes.txt", "a") as f:
+        f.write(note_text + "\n")
+    print("added note")
+
+def readall():
+    try:
+        with open("notes.txt", "r") as f:
+            notes = f.readlines()
+            
+            if not notes:
+                print("couldn't find note")
+            else:
+                print ("your notes")
+                for i, note in enumerate(notes, start =1):
+                    print(f"{i}. {note.strip()}")
+                
+    except FileNotFoundError:
+        print("couldn't find note, please create one")
+        
+def update(linenum = None, new_text = None):
+    try:
+        with open("notes.txt","r") as f:
+            notes = f.readlines()
+        if not notes:
+            print("no notes")
+            return
+        
+        if linenum is None or new_text is None:
+            readall()
+        
+        
+        if linenum is None:
+            linenum = int(input("enter the number of note you want to edit"))
+        if 1<= linenum <= len(notes):
+            if new_text is None:
+                new_text = input("enter note")
+            notes[linenum -1] = new_text + "\n"
+            with open("notes.txt","w") as f:
+                f.writelines(notes)
+            print("note updated")
+        else:
+            print("invalid note number")
+                
+    except FileNotFoundError:
+        print("couldn't locate note, please make one")
+
+def delete(linenum = None):
+    try:
+        with open("notes.txt","r") as f:
+            notes = f.readlines()
+        if not notes:
+            print("no note to delete")
+            return
+        if linenum is None:
+            readall()
+            linenum = int(input("enter the number you want to delete: "))
+        if 1 <= linenum <= len(notes):
+            delete = notes.pop(linenum - 1)
+            with open ("notes.txt", "w") as f:
+                f.writelines(notes)
+            print(f"deleted note : {delete.strip()}")
+        else:
+            print ("not a note number")
+    except FileNotFoundError:
+        print("could not find note")
+   
+        
+if __name__ == "__main__":
+    main()
